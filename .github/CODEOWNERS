@@ -11,3 +11,4 @@
 # baseline may only shrink.
 /.ocr-hub-ref           @mzdano
 /.ocr-design-check.json @mzdano
+/.secrets.baseline @mzdano
