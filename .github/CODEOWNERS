@@ -1,0 +1,13 @@
+# Files that control CI, agents and what the spoke runs need a person's review
+# (cross-repo standard, same routing as ourCommunityRituals and OCR-docs). Agent
+# sessions open PRs under the owner's login, and GitHub does not count an
+# author's own review, so these paths name the separate human reviewer account.
+# Binds only when "Require review from Code Owners" is on for main.
+/.github/               @mzdano
+/.claude/               @mzdano
+/CLAUDE.md              @mzdano
+/SKILL.md               @mzdano
+# The pinned hub commit decides which design check every PR runs, and the
+# baseline may only shrink.
+/.ocr-hub-ref           @mzdano
+/.ocr-design-check.json @mzdano
