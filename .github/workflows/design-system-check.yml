@@ -1,10 +1,10 @@
-# Design system check (ADR-008, ratified 2026-09-29).
+# Design system check (ADR-008). A thin caller: the check itself is the hub's one shared copy,
+# ourCommunityRituals/.github/workflows/design-system-check.reusable.yml.
 #
-# @ocr/ui in the hub monorepo is the single source of tokens and styles. This
-# repo pins the exact hub commit it builds against in .ocr-hub-ref, and this job
-# runs that commit's check-spoke-styles gate: it fails if this repo adds its own
-# tokens, stylesheet, raw colours or foreign stylesheets. Recorded debt lives in
-# .ocr-design-check.json and may only shrink.
+# Two pins, two ways to move (hub scripts/ci/reusable/README.md):
+#   .ocr-hub-ref        which hub commit this repo builds against; moves by the weekly bot PR.
+#   the @<sha> below    which version of the shared workflow runs; moves only by a human PR that
+#                       Jon reads. Always a full commit SHA of hub main.
 name: Design system check
 
 on:
@@ -16,45 +16,11 @@ on:
 permissions:
   contents: read
 
-defaults:
-  run:
-    shell: bash
-
 jobs:
   design-check:
     name: No spoke-owned tokens or stylesheet (@ocr/ui, pinned)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - name: Checkout this repo
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          path: spoke
-
-      - name: Read the pinned hub commit
-        id: pin
-        run: |
-          ref="$(tr -d '[:space:]' < spoke/.ocr-hub-ref)"
-          if ! [[ "$ref" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error file=.ocr-hub-ref::must hold one full 40-character hub commit SHA, got '$ref'"
-            exit 1
-          fi
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
-          echo "Pinned hub commit: $ref"
-
-      - name: Checkout @ocr/ui at the pinned commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ourCommunityRituals/ourCommunityRituals
-          ref: ${{ steps.pin.outputs.ref }}
-          path: hub
-          token: ${{ secrets.OCR_HUB_READ }}
-          sparse-checkout: packages/ui
-          persist-credentials: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-
-      - name: Check this repo carries no design of its own
-        run: node hub/packages/ui/scripts/check-spoke-styles.mjs --root spoke
+    permissions:
+      contents: read
+    uses: ourCommunityRituals/ourCommunityRituals/.github/workflows/design-system-check.reusable.yml@88510feb85e900bf4ceb52d205dc49cc42ddc6fc
+    secrets:
+      OCR_HUB_READ: ${{ secrets.OCR_HUB_READ }}
